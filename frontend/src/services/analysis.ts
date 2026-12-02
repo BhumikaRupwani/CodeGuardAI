@@ -1,0 +1,32 @@
+export interface AnalysisIssue {
+  line: number | null
+  type: string
+  message: string
+  severity: string
+  recommendation?: string
+}
+
+export interface AnalysisResult {
+  status: string
+  total_issues: number
+  issues: AnalysisIssue[]
+}
+
+export async function analyzeCode(
+  code: string,
+  language: string = 'python'
+): Promise<AnalysisResult> {
+  const response = await fetch('/api/v1/analyze', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ code, language }),
+  })
+
+  if (!response.ok) {
+    throw new Error(`Analysis failed: ${response.status}`)
+  }
+
+  return response.json()
+}

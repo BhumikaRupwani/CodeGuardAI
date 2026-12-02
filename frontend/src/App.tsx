@@ -1,3 +1,4 @@
+import CodeReview from './pages/code-review/CodeReview'
 import Repositories from './pages/repositories/Repositories'
 import {
   BrowserRouter,
@@ -70,8 +71,9 @@ export default function App() {
           <Route index element={<Overview />} />
 
           <Route path="repositories" element={<Repositories />} />
+          <Route path="code-review" element={<CodeReview />} />
 
-          {modules.filter(module => module.path !== 'repositories').map(module => (
+          {modules.filter(module => !['repositories', 'code-review'].includes(module.path)).map(module => (
             <Route
               key={module.path}
               path={module.path}
