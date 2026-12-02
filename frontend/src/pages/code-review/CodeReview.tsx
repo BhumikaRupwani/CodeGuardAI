@@ -368,6 +368,37 @@ export default function CodeReview() {
     <p className="mt-2 text-sm text-slate-300">
       {issue.recommendation}
     </p>
+{issue.suggested_fix && (
+  <div className="mt-3 rounded-lg border border-slate-700 bg-slate-950 p-3">
+    <div className="mb-3 flex items-center justify-between">
+      <span className="text-xs font-semibold text-cyan-400">
+        Suggested Code Example
+      </span>
+
+      <button
+        type="button"
+        className="rounded-md border border-cyan-800 bg-cyan-950 px-3 py-1 text-xs text-cyan-300 hover:bg-cyan-900"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(
+              issue.suggested_fix ?? ''
+            )
+            setMessage('Code copied to clipboard.')
+          } catch {
+            setMessage('Unable to copy. Please copy manually.')
+          }
+        }}
+      >
+        Copy Fix
+      </button>
+    </div>
+
+    <pre className="overflow-x-auto whitespace-pre rounded-md bg-black/30 p-3 text-sm text-emerald-300">
+      <code>{issue.suggested_fix}</code>
+    </pre>
+  </div>
+)}
+
   </div>
 )}
 

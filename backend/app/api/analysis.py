@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from ai_engine.code_quality.analyzer import analyze_python_code
+from ai_engine.code_quality.fixes import get_suggested_fix
 from ai_engine.code_quality.recommendations import get_recommendation
 
 router = APIRouter(tags=["Code Analysis"])
@@ -23,6 +24,7 @@ def analyze_code(request: AnalysisRequest):
     result = analyze_python_code(request.code)
 
     for issue in result.get("issues", []):
+        issue["suggested_fix"] = get_suggested_fix(issue.get("message", ""))
         issue["recommendation"] = get_recommendation(issue.get("message", ""))
 
     return result

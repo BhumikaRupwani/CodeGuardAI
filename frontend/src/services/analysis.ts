@@ -4,6 +4,7 @@ export interface AnalysisIssue {
   message: string
   severity: string
   recommendation?: string
+  suggested_fix?: string | null
 }
 
 export interface AnalysisResult {
