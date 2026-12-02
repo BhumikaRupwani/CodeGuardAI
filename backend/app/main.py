@@ -1,0 +1,31 @@
+from fastapi import FastAPI
+
+from backend.app.api.health import router as health_router
+from backend.app.core.config import settings
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
+    description=(
+        "AI-powered software quality, automated code review, "
+        "security analysis and developer intelligence platform."
+    ),
+    debug=settings.DEBUG,
+    docs_url="/docs",
+    redoc_url="/redoc",
+)
+
+
+app.include_router(health_router, prefix=settings.API_PREFIX)
+
+
+@app.get("/", tags=["System"])
+def root():
+    return {
+        "application": settings.APP_NAME,
+        "version": settings.APP_VERSION,
+        "message": "Welcome to CodeGuard AI",
+        "status": "running",
+        "documentation": "/docs",
+        "health": f"{settings.API_PREFIX}/health",
+    }

@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# CodeGuard AI local files
+.env
+.venv/
+node_modules/
+dist/
+.pytest_cache/
+.ruff_cache/
