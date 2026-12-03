@@ -20,9 +20,15 @@ def retrieve_context(message):
 
 
 def enrich_analysis(result: dict) -> dict:
+    context_cache = {}
+
     for issue in result.get("issues", []):
         message = issue.get("message", "")
-        matches, method = retrieve_context(message)
+
+        if message not in context_cache:
+            context_cache[message] = retrieve_context(message)
+
+        matches, method = context_cache[message]
 
         if matches:
             knowledge = matches[0]

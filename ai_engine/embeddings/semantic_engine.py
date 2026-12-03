@@ -1,5 +1,7 @@
 from functools import lru_cache
 
+import numpy as np
+
 from ai_engine.rag.retriever import load_knowledge
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
@@ -21,6 +23,16 @@ def generate_embeddings(texts):
         normalize_embeddings=True,
         show_progress_bar=False
     )
+
+
+@lru_cache(maxsize=256)
+def _cached_query_embedding(query):
+    vector = generate_embeddings([query])[0]
+    return tuple(float(value) for value in vector)
+
+
+def clear_query_embedding_cache():
+    _cached_query_embedding.cache_clear()
 
 
 @lru_cache(maxsize=1)
@@ -49,7 +61,10 @@ def semantic_search(query, top_k=3, min_score=0.35):
 
     entries, vectors = build_knowledge_index()
 
-    query_vector = generate_embeddings([query])[0]
+    query_vector = np.asarray(
+        _cached_query_embedding(query.strip()),
+        dtype=np.float32
+    )
 
     scores = vectors @ query_vector
 
