@@ -19,6 +19,12 @@ def get_recommendation(message: str) -> str:
             "and validate user inputs."
         )
 
+    if "debug console" in message or "console.log" in message:
+        return (
+            "Remove unnecessary console.log statements or replace them "
+            "with the application logging system."
+        )
+
     if "division by zero" in message:
         return "Check that the denominator is not zero before division."
 
@@ -28,4 +34,4 @@ def get_recommendation(message: str) -> str:
     if "syntax" in message:
         return "Check Python syntax, indentation and missing punctuation."
 
-    return "Review the affected code and follow Python best practices."
+    return "Review the affected code and follow language-specific best practices."
