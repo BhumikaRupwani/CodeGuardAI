@@ -1,3 +1,5 @@
+import Reports from './pages/reports/Reports'
+import Analytics from './pages/analytics/Analytics'
 import Dependencies from './pages/dependencies/Dependencies'
 import Assistant from './pages/assistant/Assistant'
 import CodeReview from './pages/code-review/CodeReview'
@@ -76,8 +78,10 @@ export default function App() {
           <Route path="code-review" element={<CodeReview />} />
           <Route path="assistant" element={<Assistant />} />
           <Route path="dependencies" element={<Dependencies />} />
+          <Route path="analytics" element={<Analytics />} />
+          <Route path="reports" element={<Reports />} />
 
-          {modules.filter(module => !['repositories', 'code-review', 'assistant', 'dependencies'].includes(module.path)).map(module => (
+          {modules.filter(module => !['repositories', 'code-review', 'assistant', 'dependencies', 'analytics', 'reports'].includes(module.path)).map(module => (
             <Route
               key={module.path}
               path={module.path}

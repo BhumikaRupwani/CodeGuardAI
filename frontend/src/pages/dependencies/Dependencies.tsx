@@ -1,3 +1,7 @@
+import {
+  recordDependencyScan,
+  recordRepositoryDependencyScan
+} from '../../services/analyticsHistory'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { ShieldCheck, ScanLine, Upload } from 'lucide-react'
@@ -63,6 +67,7 @@ export default function Dependencies() {
         )
 
         setReport(result)
+        recordDependencyScan(result)
       } else {
         const result = await scanRepositoryDependencies(
           url.trim(),
@@ -71,6 +76,7 @@ export default function Dependencies() {
         )
 
         setRepositoryReport(result)
+        recordRepositoryDependencyScan(result)
       }
     } catch (err) {
       setError(

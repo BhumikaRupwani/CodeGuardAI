@@ -1,3 +1,4 @@
+import { recordCodeReview } from '../../services/analyticsHistory'
 import AIReviewToggle from './AIReviewToggle'
 import { analyzeCode as requestAnalysis } from '../../services/analysis'
 import type { AnalysisResult } from '../../services/analysis'
@@ -87,6 +88,7 @@ export default function CodeReview() {
     void requestAnalysis(code, language, aiReview)
       .then((data) => {
         setResult(data)
+      recordCodeReview(data, language)
         setMessage(`Analysis completed. ${data.total_issues} issue(s) detected.`)
       })
       .catch((error: Error) => {
