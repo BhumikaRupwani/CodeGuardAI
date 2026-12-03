@@ -153,7 +153,15 @@ export default function CodeReview() {
                 aria-label="Programming language"
                 value={language}
                 onChange={event => {
+                  if (isAnalyzing) return
                   setLanguage(event.target.value)
+                  setResult(null)
+                  setMessage('')
+                  setFilename(
+                    event.target.value === 'javascript'
+                      ? 'main.js'
+                      : 'main.py'
+                  )
                   setMessage('')
                 }}
                 className="rounded-lg border border-slate-700 bg-[#080c14] px-3 py-2 text-sm text-white"
