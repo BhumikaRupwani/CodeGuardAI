@@ -1,9 +1,6 @@
-import Reports from './pages/reports/Reports'
-import Analytics from './pages/analytics/Analytics'
-import Dependencies from './pages/dependencies/Dependencies'
-import Assistant from './pages/assistant/Assistant'
-import CodeReview from './pages/code-review/CodeReview'
-import Repositories from './pages/repositories/Repositories'
+import { lazy, Suspense } from 'react'
+
+
 import {
   BrowserRouter,
   Routes,
@@ -13,6 +10,13 @@ import {
 import DashboardLayout from './layouts/DashboardLayout'
 import Overview from './pages/overview/Overview'
 import ModulePage from './components/common/ModulePage'
+
+const Reports = lazy(() => import('./pages/reports/Reports'))
+const Analytics = lazy(() => import('./pages/analytics/Analytics'))
+const Dependencies = lazy(() => import('./pages/dependencies/Dependencies'))
+const Assistant = lazy(() => import('./pages/assistant/Assistant'))
+const CodeReview = lazy(() => import('./pages/code-review/CodeReview'))
+const Repositories = lazy(() => import('./pages/repositories/Repositories'))
 
 const modules = [
   {
@@ -67,6 +71,21 @@ const modules = [
   },
 ]
 
+
+function PageLoader() {
+  return (
+    <div
+      role="status"
+      className="flex min-h-[400px] flex-col items-center justify-center gap-4"
+    >
+      <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-700 border-t-cyan-400" />
+      <p className="text-sm text-slate-400">
+        Loading workspace module...
+      </p>
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -74,12 +93,12 @@ export default function App() {
         <Route element={<DashboardLayout />}>
           <Route index element={<Overview />} />
 
-          <Route path="repositories" element={<Repositories />} />
-          <Route path="code-review" element={<CodeReview />} />
-          <Route path="assistant" element={<Assistant />} />
-          <Route path="dependencies" element={<Dependencies />} />
-          <Route path="analytics" element={<Analytics />} />
-          <Route path="reports" element={<Reports />} />
+          <Route path="repositories" element={<Suspense fallback={<PageLoader />}><Repositories /></Suspense>} />
+          <Route path="code-review" element={<Suspense fallback={<PageLoader />}><CodeReview /></Suspense>} />
+          <Route path="assistant" element={<Suspense fallback={<PageLoader />}><Assistant /></Suspense>} />
+          <Route path="dependencies" element={<Suspense fallback={<PageLoader />}><Dependencies /></Suspense>} />
+          <Route path="analytics" element={<Suspense fallback={<PageLoader />}><Analytics /></Suspense>} />
+          <Route path="reports" element={<Suspense fallback={<PageLoader />}><Reports /></Suspense>} />
 
           {modules.filter(module => !['repositories', 'code-review', 'assistant', 'dependencies', 'analytics', 'reports'].includes(module.path)).map(module => (
             <Route
