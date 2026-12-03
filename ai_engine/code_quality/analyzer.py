@@ -1,5 +1,7 @@
 import ast
 
+from ai_engine.security.scanner import scan_security
+
 
 def analyze_python_code(code: str) -> dict:
     issues = []
@@ -78,6 +80,8 @@ def analyze_python_code(code: str) -> dict:
                 "Possible division by zero.",
                 "high",
             )
+
+    issues.extend(scan_security(tree))
 
     issues.sort(key=lambda issue: issue["line"] or 0)
 
