@@ -33,3 +33,8 @@ def root():
 
 
 app.include_router(analysis_router, prefix=settings.API_PREFIX)
+
+
+from backend.app.api.assistant import router as assistant_router
+
+app.include_router(assistant_router, prefix="/api/v1")

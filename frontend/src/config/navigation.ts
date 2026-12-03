@@ -17,6 +17,7 @@ export const navigationItems = [
   { label: 'Repositories', path: '/repositories', icon: GitBranch },
   { label: 'Code Explorer', path: '/explorer', icon: Code2 },
   { label: 'AI Code Review', path: '/code-review', icon: ScanLine },
+
   { label: 'Security Centre', path: '/security', icon: ShieldCheck },
   { label: 'Dependencies', path: '/dependencies', icon: Package },
   { label: 'Test Lab', path: '/tests', icon: FlaskConical },
