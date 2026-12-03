@@ -43,3 +43,11 @@ app.include_router(assistant_router, prefix="/api/v1")
 from backend.app.api.repository import router as repository_router
 
 app.include_router(repository_router, prefix="/api/v1")
+
+
+from backend.app.api.dependencies import router as dependencies_router
+
+app.include_router(
+    dependencies_router,
+    prefix="/api/v1"
+)
