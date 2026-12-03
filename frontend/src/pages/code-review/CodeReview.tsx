@@ -1,3 +1,4 @@
+import AIReviewToggle from './AIReviewToggle'
 import { analyzeCode as requestAnalysis } from '../../services/analysis'
 import type { AnalysisResult } from '../../services/analysis'
 import '../../services/monaco'
@@ -29,6 +30,7 @@ print(calculate_total([100, 200, 300]))
 
 export default function CodeReview() {
   const [language, setLanguage] = useState('python')
+  const [aiReview, setAiReview] = useState(false)
   const [code, setCode] = useState(sampleCode)
   const [filename, setFilename] = useState('main.py')
   const [message, setMessage] = useState('')
@@ -82,7 +84,7 @@ export default function CodeReview() {
     setResult(null)
     setMessage('Analyzing source code...')
 
-    void requestAnalysis(code, language)
+    void requestAnalysis(code, language, aiReview)
       .then((data) => {
         setResult(data)
         setMessage(`Analysis completed. ${data.total_issues} issue(s) detected.`)
@@ -226,7 +228,8 @@ export default function CodeReview() {
           />
 
           <div className="flex justify-end border-t border-slate-800 p-4">
-            <button
+            <AIReviewToggle enabled={aiReview} onChange={setAiReview} />
+<button
               onClick={analyzeCode}
               className="rounded-lg bg-cyan-600 px-6 py-3 text-sm font-semibold text-white hover:bg-cyan-500"
             >

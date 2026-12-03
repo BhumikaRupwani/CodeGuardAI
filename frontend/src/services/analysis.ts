@@ -1,3 +1,5 @@
+import type { AIReviewResult } from './aiReview'
+
 export interface AnalysisIssue {
   line: number | null
   type: string
@@ -17,6 +19,7 @@ export interface AnalysisIssue {
 }
 
 export interface AnalysisResult {
+  ai_review?: AIReviewResult
   status: string
   total_issues: number
   issues: AnalysisIssue[]
@@ -24,14 +27,15 @@ export interface AnalysisResult {
 
 export async function analyzeCode(
   code: string,
-  language: string = 'python'
+  language: string = 'python',
+  aiReview: boolean = false
 ): Promise<AnalysisResult> {
   const response = await fetch('/api/v1/analyze', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ code, language }),
+    body: JSON.stringify({ code, language, ai_review: aiReview }),
   })
 
   if (!response.ok) {

@@ -14,6 +14,7 @@ router = APIRouter(tags=["Code Analysis"])
 class AnalysisRequest(BaseModel):
     code: str = Field(min_length=1, max_length=100000)
     language: str = "python"
+    ai_review: bool = False
 
 
 @router.post("/analyze")
@@ -40,4 +41,17 @@ def analyze_code(request: AnalysisRequest):
         )
         issue["recommendation"] = get_recommendation(issue.get("message", ""))
 
-    return enrich_analysis(result)
+    result = enrich_analysis(result)
+
+    if request.ai_review:
+        from ai_engine.code_review.generative_engine import (
+            generate_ai_review
+        )
+
+        result["ai_review"] = generate_ai_review(
+            request.code,
+            language,
+            result
+        )
+
+    return result
