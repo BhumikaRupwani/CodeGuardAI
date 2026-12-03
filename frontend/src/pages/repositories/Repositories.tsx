@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import ScanHistory from './ScanHistory'
+import { getScanHistory } from '../../services/scanHistory'
+import RepositoryScanner from './RepositoryScanner'
+import { useState, useEffect } from 'react'
 import type { FormEvent } from 'react'
 import {
   GitBranch,
@@ -21,6 +24,27 @@ import type { Repository } from '../../types/repository'
 export default function Repositories() {
   const [repositories, setRepositories] =
     useState<Repository[]>(getRepositories)
+
+
+  const [scanHistory, setScanHistory] = useState(getScanHistory)
+
+  useEffect(() => {
+    const refresh = () => setScanHistory(getScanHistory())
+
+    window.addEventListener('codeguard-scan-updated', refresh)
+    window.addEventListener('storage', refresh)
+
+    return () => {
+      window.removeEventListener('codeguard-scan-updated', refresh)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [])
+
+  const scannedRepositories = new Set(
+    scanHistory
+      .filter(scan => scan.report.summary.analyzed_files > 0)
+      .map(scan => scan.report.repository.full_name.toLowerCase())
+  )
 
   const [search, setSearch] = useState('')
   const [url, setUrl] = useState('')
@@ -116,8 +140,14 @@ export default function Repositories() {
       <section className="grid gap-4 sm:grid-cols-3">
         {[
           ['Total Repositories', repositories.length],
-          ['Pending Verification', repositories.length],
-          ['Completed Scans', 0],
+          ['Not Yet Scanned', repositories.filter(repo =>
+            !scannedRepositories.has(
+              `${repo.owner}/${repo.name}`.toLowerCase()
+            )
+          ).length],
+          ['Saved Scans', scanHistory.filter(
+            scan => scan.report.summary.analyzed_files > 0
+          ).length],
         ].map(([label, value]) => (
           <div
             key={label}
@@ -133,6 +163,10 @@ export default function Repositories() {
           </div>
         ))}
       </section>
+
+      <RepositoryScanner />
+
+      <ScanHistory />
 
       {showForm && (
         <section className="rounded-xl border border-cyan-900 bg-[#0d1320] p-6">
@@ -248,7 +282,9 @@ export default function Repositories() {
                 </div>
 
                 <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs text-amber-400">
-                  Pending Verification
+                  {scannedRepositories.has(
+                    `${repo.owner}/${repo.name}`.toLowerCase()
+                  ) ? 'Previously Scanned' : 'Not Yet Scanned'}
                 </span>
               </div>
 
@@ -292,8 +328,7 @@ export default function Repositories() {
 
       <p className="text-xs text-slate-500">
         Repositories are currently stored in this browser.
-        GitHub authentication and automated scanning
-        will be enabled in upcoming phases.
+        Public repository scanning is available above. Private repository authentication is not yet supported.
       </p>
 
     </div>

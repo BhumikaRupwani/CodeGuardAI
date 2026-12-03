@@ -38,3 +38,8 @@ app.include_router(analysis_router, prefix=settings.API_PREFIX)
 from backend.app.api.assistant import router as assistant_router
 
 app.include_router(assistant_router, prefix="/api/v1")
+
+
+from backend.app.api.repository import router as repository_router
+
+app.include_router(repository_router, prefix="/api/v1")
