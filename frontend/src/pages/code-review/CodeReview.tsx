@@ -376,6 +376,52 @@ export default function CodeReview() {
     <p className="mt-2 text-sm text-slate-300">
       {issue.recommendation}
     </p>
+
+{issue.knowledge && (
+  <div className="my-4 rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4">
+    <div className="mb-3 flex flex-wrap items-center gap-2">
+      <span className="rounded-md bg-cyan-500/20 px-3 py-1 text-xs font-bold text-cyan-300">
+        {issue.knowledge.cwe_id}
+      </span>
+      <span className="font-semibold text-cyan-200">
+        {issue.knowledge.title}
+      </span>
+    </div>
+
+    <div className="space-y-3 text-sm">
+      <div>
+        <p className="font-semibold text-cyan-300">
+          Vulnerability Explanation
+        </p>
+        <p>{issue.knowledge.explanation}</p>
+      </div>
+
+      <div>
+        <p className="font-semibold text-amber-300">
+          Potential Impact
+        </p>
+        <p>{issue.knowledge.impact}</p>
+      </div>
+
+      <div>
+        <p className="font-semibold text-emerald-300">
+          Recommended Solution
+        </p>
+        <p>{issue.knowledge.recommendation}</p>
+      </div>
+
+      <a
+        href={issue.knowledge.reference}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-block text-cyan-400 hover:underline"
+      >
+        View MITRE CWE Reference ↗
+      </a>
+    </div>
+  </div>
+)}
+
 {issue.suggested_fix && (
   <div className="mt-3 rounded-lg border border-slate-700 bg-slate-950 p-3">
     <div className="mb-3 flex items-center justify-between">

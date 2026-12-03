@@ -5,6 +5,15 @@ export interface AnalysisIssue {
   severity: string
   recommendation?: string
   suggested_fix?: string | null
+  knowledge?: {
+    cwe_id: string;
+    title: string;
+    explanation: string;
+    impact: string;
+    recommendation: string;
+    reference: string;
+  } | null;
+
 }
 
 export interface AnalysisResult {

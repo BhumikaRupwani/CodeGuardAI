@@ -1,3 +1,4 @@
+from ai_engine.rag.review_engine import enrich_analysis
 from ai_engine.code_quality.javascript_fixes import get_javascript_fix
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -39,4 +40,4 @@ def analyze_code(request: AnalysisRequest):
         )
         issue["recommendation"] = get_recommendation(issue.get("message", ""))
 
-    return result
+    return enrich_analysis(result)
