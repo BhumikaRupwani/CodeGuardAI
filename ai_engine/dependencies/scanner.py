@@ -10,6 +10,7 @@ from ai_engine.dependencies.lockfile_parser import (
     parse_poetry_lock,
     parse_pipfile_lock,
     parse_yarn_lock,
+    parse_pnpm_lock,
 )
 from ai_engine.dependencies.osv_client import query_vulnerabilities
 from ai_engine.dependencies.vulnerability import normalize_vulnerability
@@ -44,6 +45,9 @@ def parse_manifest(content, filename):
 
     if filename == "yarn.lock":
         return parse_yarn_lock(content)
+
+    if filename == "pnpm-lock.yaml":
+        return parse_pnpm_lock(content)
 
     if filename == "poetry.lock":
         return parse_poetry_lock(content)

@@ -382,3 +382,180 @@ def parse_yarn_lock(content):
         "total_dependencies": len(dependencies),
         "exact_versions": len(dependencies)
     }
+
+
+def parse_pnpm_lock(content):
+    import re
+    import yaml
+
+    try:
+        manifest = yaml.safe_load(content)
+    except yaml.YAMLError as exc:
+        raise ValueError("Invalid pnpm lockfile") from exc
+
+    if not isinstance(manifest, dict):
+        raise ValueError("Invalid pnpm lockfile structure")
+
+    lock_version = str(manifest.get("lockfileVersion", ""))
+
+    if not lock_version.startswith(("5.", "6.", "9.")):
+        raise ValueError("Unsupported pnpm lockfile version")
+
+    dependencies = []
+    skipped = []
+    seen = set()
+    direct_versions = {}
+    development_names = set()
+    optional_names = set()
+
+    def clean_version(value):
+        if not isinstance(value, str):
+            return None
+        return value.split("(", 1)[0].strip()
+
+    def collect_importer(groups):
+        for group, entries in groups.items():
+            if not isinstance(entries, dict):
+                continue
+
+            for name, details in entries.items():
+                if not isinstance(name, str):
+                    continue
+
+                if isinstance(details, dict):
+                    version = details.get("version")
+                else:
+                    version = details
+
+                version = clean_version(version)
+
+                if version and version.startswith(("link:", "file:", "workspace:")):
+                    continue
+
+                if version:
+                    direct_versions.setdefault(name, set()).add(version)
+
+                if group == "devDependencies":
+                    development_names.add(name)
+
+                if group == "optionalDependencies":
+                    optional_names.add(name)
+
+    importers = manifest.get("importers")
+
+    if isinstance(importers, dict):
+        for importer in importers.values():
+            if isinstance(importer, dict):
+                collect_importer(importer)
+    else:
+        collect_importer({
+            group: manifest.get(group, {})
+            for group in (
+                "dependencies",
+                "devDependencies",
+                "optionalDependencies"
+            )
+        })
+
+    packages = manifest.get("packages", {})
+
+    if not isinstance(packages, dict):
+        raise ValueError("Invalid pnpm packages section")
+
+    def identify_package(key, details):
+        key = key.lstrip("/")
+        key = key.split("(", 1)[0]
+
+        if key.startswith("@"):
+            parts = key.split("/")
+
+            if len(parts) < 2:
+                return None, None
+
+            if "@" in parts[1]:
+                name = parts[0] + "/" + parts[1].rsplit("@", 1)[0]
+                version = parts[1].rsplit("@", 1)[1]
+            elif len(parts) >= 3:
+                name = parts[0] + "/" + parts[1]
+                version = parts[2]
+            else:
+                return None, None
+
+        elif "@" in key:
+            name, version = key.rsplit("@", 1)
+
+        else:
+            parts = key.rsplit("/", 1)
+
+            if len(parts) != 2:
+                return None, None
+
+            name, version = parts
+
+        version = clean_version(details.get("version") or version)
+
+        if not name or not version:
+            return None, None
+
+        return name, version
+
+    for key, details in packages.items():
+        if not isinstance(key, str) or not isinstance(details, dict):
+            skipped.append({
+                "package": str(key),
+                "reason": "Invalid package entry"
+            })
+            continue
+
+        name, version = identify_package(key, details)
+
+        if not name or not re.fullmatch(
+            r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?",
+            version or ""
+        ):
+            skipped.append({
+                "package": key,
+                "reason": "Missing or invalid exact package version"
+            })
+            continue
+
+        identity = (name, version)
+
+        if identity in seen:
+            continue
+
+        seen.add(identity)
+
+        direct = version in direct_versions.get(name, set())
+
+        dependencies.append({
+            "name": name,
+            "ecosystem": "npm",
+            "version": version,
+            "exact_version": True,
+            "direct": direct,
+            "development": (
+                name in development_names
+                or bool(details.get("dev"))
+            ),
+            "optional": (
+                name in optional_names
+                or bool(details.get("optional"))
+            ),
+            "path": key
+        })
+
+    return {
+        "project": None,
+        "lockfile_version": lock_version,
+        "dependencies": dependencies,
+        "skipped": skipped,
+        "total_dependencies": len(dependencies),
+        "exact_versions": len(dependencies),
+        "direct_dependencies": sum(
+            item["direct"] for item in dependencies
+        ),
+        "transitive_dependencies": sum(
+            not item["direct"] for item in dependencies
+        )
+    }

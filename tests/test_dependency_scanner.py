@@ -547,3 +547,130 @@ lodash@^4.17.0:
 
 def test_yarn_lock_repository_discovery():
     assert detect_dependency_file("yarn.lock") == "npm"
+
+
+def test_pnpm_v9_exact_and_direct_dependencies():
+    from ai_engine.dependencies.lockfile_parser import parse_pnpm_lock
+
+    content = """
+lockfileVersion: '9.0'
+importers:
+  .:
+    dependencies:
+      lodash:
+        specifier: ^4.17.21
+        version: 4.17.21
+    devDependencies:
+      '@types/node':
+        specifier: ^20.0.0
+        version: 20.11.0
+packages:
+  lodash@4.17.21:
+    resolution:
+      integrity: sha512-example
+  '@types/node@20.11.0':
+    resolution:
+      integrity: sha512-example
+  is-number@7.0.0:
+    resolution:
+      integrity: sha512-example
+"""
+
+    result = parse_pnpm_lock(content)
+
+    assert result["total_dependencies"] == 3
+    assert result["direct_dependencies"] == 2
+    assert result["transitive_dependencies"] == 1
+
+
+def test_pnpm_scoped_package():
+    from ai_engine.dependencies.lockfile_parser import parse_pnpm_lock
+
+    content = """
+lockfileVersion: '9.0'
+packages:
+  '@babel/core@7.24.0':
+    resolution:
+      integrity: sha512-example
+"""
+
+    result = parse_pnpm_lock(content)
+
+    assert result["dependencies"][0]["name"] == "@babel/core"
+    assert result["dependencies"][0]["version"] == "7.24.0"
+
+
+def test_pnpm_v6_lockfile():
+    from ai_engine.dependencies.lockfile_parser import parse_pnpm_lock
+
+    content = """
+lockfileVersion: '6.0'
+dependencies:
+  lodash:
+    specifier: ^4.17.0
+    version: 4.17.21
+packages:
+  /lodash@4.17.21:
+    resolution:
+      integrity: sha512-example
+"""
+
+    result = parse_pnpm_lock(content)
+
+    assert result["total_dependencies"] == 1
+    assert result["direct_dependencies"] == 1
+
+
+def test_pnpm_v5_lockfile():
+    from ai_engine.dependencies.lockfile_parser import parse_pnpm_lock
+
+    content = """
+lockfileVersion: '5.4'
+dependencies:
+  lodash:
+    version: 4.17.21
+packages:
+  /lodash/4.17.21:
+    resolution:
+      integrity: sha512-example
+"""
+
+    result = parse_pnpm_lock(content)
+
+    assert result["total_dependencies"] == 1
+    assert result["dependencies"][0]["version"] == "4.17.21"
+
+
+def test_invalid_pnpm_lockfile():
+    from ai_engine.dependencies.lockfile_parser import parse_pnpm_lock
+
+    with pytest.raises(ValueError):
+        parse_pnpm_lock("packages: [")
+
+
+def test_pnpm_scanner_integration(monkeypatch):
+    monkeypatch.setattr(
+        scanner,
+        "query_vulnerabilities",
+        lambda *args: []
+    )
+
+    content = """
+lockfileVersion: '9.0'
+packages:
+  lodash@4.17.21:
+    resolution:
+      integrity: sha512-example
+"""
+
+    result = scanner.scan_dependencies(
+        content,
+        "pnpm-lock.yaml"
+    )
+
+    assert result["summary"]["scanned_packages"] == 1
+    assert result["summary"]["coverage_percent"] == 100
+
+
+def test_pnpm_repository_discovery():
+    assert detect_dependency_file("pnpm-lock.yaml") == "npm"
