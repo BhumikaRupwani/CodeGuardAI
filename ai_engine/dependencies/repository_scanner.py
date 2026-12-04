@@ -22,7 +22,8 @@ SUPPORTED_FILES = {
     "poetry.lock",
     "Pipfile.lock",
     "package.json",
-    "package-lock.json"
+    "package-lock.json",
+    "yarn.lock"
 }
 
 

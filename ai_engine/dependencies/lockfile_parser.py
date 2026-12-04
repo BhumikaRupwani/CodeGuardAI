@@ -292,3 +292,93 @@ def parse_pipfile_lock(content):
         "total_dependencies": len(dependencies),
         "exact_versions": len(dependencies)
     }
+
+
+def parse_yarn_lock(content):
+    import re
+
+    from packaging.version import InvalidVersion, Version
+
+    dependencies = []
+    skipped = []
+    seen = set()
+
+    entries = re.split(r"\n(?=\S)", content.strip())
+
+    for entry in entries:
+        lines = entry.splitlines()
+
+        if not lines or lines[0].startswith("#"):
+            continue
+
+        header = lines[0].strip()
+
+        if header.startswith("__metadata:"):
+            continue
+
+        version_match = re.search(
+            r'^\s+version\s+"([^"]+)"\s*$',
+            entry,
+            re.MULTILINE
+        )
+
+        if not version_match:
+            skipped.append({
+                "selector": header,
+                "reason": "Missing exact package version"
+            })
+            continue
+
+        version = version_match.group(1)
+
+        try:
+            Version(version)
+        except InvalidVersion:
+            skipped.append({
+                "selector": header,
+                "reason": "Invalid package version"
+            })
+            continue
+
+        selectors = re.findall(
+            r'"([^"]+)"|([^,\s]+)',
+            header.rstrip(":")
+        )
+
+        for quoted, unquoted in selectors:
+            selector = quoted or unquoted
+
+            if not selector:
+                continue
+
+            match = re.match(
+                r'^(@[^/]+/[^@]+|[^@]+)@(.+)$',
+                selector
+            )
+
+            if not match:
+                continue
+
+            name = match.group(1).lower()
+            key = (name, version)
+
+            if key in seen:
+                continue
+
+            seen.add(key)
+
+            dependencies.append({
+                "name": name,
+                "ecosystem": "npm",
+                "version": version,
+                "exact_version": True,
+                "selector": selector
+            })
+
+    return {
+        "project": None,
+        "dependencies": dependencies,
+        "skipped": skipped,
+        "total_dependencies": len(dependencies),
+        "exact_versions": len(dependencies)
+    }

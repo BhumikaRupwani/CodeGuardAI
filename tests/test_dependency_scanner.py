@@ -466,3 +466,84 @@ dependencies = ["requests==2.31.0"]
 
 def test_pyproject_discovery():
     assert detect_dependency_file("pyproject.toml") == "PyPI"
+
+
+def test_yarn_lock_exact_version():
+    from ai_engine.dependencies.lockfile_parser import parse_yarn_lock
+
+    content = '''
+lodash@^4.17.0:
+  version "4.17.21"
+  resolved "https://registry.yarnpkg.com/lodash/-/lodash-4.17.21.tgz"
+'''
+
+    result = parse_yarn_lock(content)
+
+    assert result["total_dependencies"] == 1
+    assert result["dependencies"][0]["name"] == "lodash"
+    assert result["dependencies"][0]["version"] == "4.17.21"
+
+
+def test_yarn_lock_scoped_package():
+    from ai_engine.dependencies.lockfile_parser import parse_yarn_lock
+
+    content = '''
+"@babel/core@^7.0.0":
+  version "7.24.0"
+'''
+
+    result = parse_yarn_lock(content)
+
+    assert result["dependencies"][0]["name"] == "@babel/core"
+
+
+def test_yarn_lock_multiple_selectors():
+    from ai_engine.dependencies.lockfile_parser import parse_yarn_lock
+
+    content = '''
+lodash@^4.17.0, lodash@^4.17.10:
+  version "4.17.21"
+'''
+
+    result = parse_yarn_lock(content)
+
+    assert result["total_dependencies"] == 1
+
+
+def test_yarn_lock_missing_version():
+    from ai_engine.dependencies.lockfile_parser import parse_yarn_lock
+
+    content = '''
+lodash@^4.17.0:
+  resolved "https://example.com/lodash.tgz"
+'''
+
+    result = parse_yarn_lock(content)
+
+    assert result["total_dependencies"] == 0
+    assert len(result["skipped"]) == 1
+
+
+def test_yarn_lock_scanner_integration(monkeypatch):
+    monkeypatch.setattr(
+        scanner,
+        "query_vulnerabilities",
+        lambda *args: []
+    )
+
+    content = '''
+lodash@^4.17.0:
+  version "4.17.21"
+'''
+
+    result = scanner.scan_dependencies(
+        content,
+        "yarn.lock"
+    )
+
+    assert result["summary"]["scanned_packages"] == 1
+    assert result["summary"]["coverage_percent"] == 100
+
+
+def test_yarn_lock_repository_discovery():
+    assert detect_dependency_file("yarn.lock") == "npm"
