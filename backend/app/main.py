@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from backend.app.api.analysis import router as analysis_router
 from backend.app.api.health import router as health_router
 from backend.app.core.config import settings
 
@@ -29,3 +30,24 @@ def root():
         "documentation": "/docs",
         "health": f"{settings.API_PREFIX}/health",
     }
+
+
+app.include_router(analysis_router, prefix=settings.API_PREFIX)
+
+
+from backend.app.api.assistant import router as assistant_router
+
+app.include_router(assistant_router, prefix="/api/v1")
+
+
+from backend.app.api.repository import router as repository_router
+
+app.include_router(repository_router, prefix="/api/v1")
+
+
+from backend.app.api.dependencies import router as dependencies_router
+
+app.include_router(
+    dependencies_router,
+    prefix="/api/v1"
+)

@@ -1,0 +1,74 @@
+[
+    {
+        "id": "CWE-798",
+        "title": "Hardcoded Credentials",
+        "keywords": ["password", "secret", "credential", "api_key", "token"],
+        "severity": "high",
+        "description": "Sensitive credentials are stored directly in source code.",
+        "impact": "Unauthorized access and exposure of sensitive information.",
+        "recommendation": "Use server-side environment variables or a secrets manager."
+    },
+    {
+        "id": "CWE-89",
+        "title": "SQL Injection",
+        "keywords": ["sql", "query", "injection", "database"],
+        "severity": "high",
+        "description": "Untrusted input is included in a database query.",
+        "impact": "Unauthorized database access or modification.",
+        "recommendation": "Use parameterized queries and validate input."
+    },
+    {
+        "id": "CWE-78",
+        "title": "Command Injection",
+        "keywords": ["command", "shell", "subprocess", "os.system"],
+        "severity": "high",
+        "description": "Untrusted input may reach an operating system command.",
+        "impact": "Unauthorized command execution.",
+        "recommendation": "Avoid shell execution and use validated arguments."
+    },
+    {
+        "id": "CWE-79",
+        "title": "Cross-Site Scripting",
+        "keywords": ["xss", "cross-site", "innerhtml"],
+        "severity": "high",
+        "description": "Untrusted content is rendered as executable HTML.",
+        "impact": "Session theft and unauthorized browser actions.",
+        "recommendation": "Use safe DOM APIs and context-aware output encoding."
+    },
+    {
+        "id": "CWE-95",
+        "title": "Unsafe Dynamic Evaluation",
+        "keywords": ["eval", "exec", "dynamic evaluation"],
+        "severity": "high",
+        "description": "Dynamic evaluation can execute untrusted code.",
+        "impact": "Unauthorized code execution.",
+        "recommendation": "Replace dynamic evaluation with safe parsing or explicit operations."
+    },
+    {
+        "id": "CWE-369",
+        "title": "Division by Zero",
+        "keywords": ["division", "zero", "denominator"],
+        "severity": "high",
+        "description": "A calculation may divide a number by zero.",
+        "impact": "Runtime errors and application failure.",
+        "recommendation": "Validate the denominator before performing division."
+    },
+    {
+        "id": "CWE-502",
+        "title": "Unsafe Deserialization",
+        "keywords": ["pickle", "deserialization", "yaml"],
+        "severity": "high",
+        "description": "Untrusted serialized data is loaded unsafely.",
+        "impact": "Potential unauthorized code execution.",
+        "recommendation": "Use safe serialization formats and trusted data sources."
+    },
+    {
+        "id": "CWE-328",
+        "title": "Weak Cryptographic Hash",
+        "keywords": ["md5", "sha1", "cryptographic", "hash"],
+        "severity": "medium",
+        "description": "A weak hash algorithm is used.",
+        "impact": "Reduced protection when collision resistance is required.",
+        "recommendation": "Use modern algorithms appropriate to the security purpose."
+    }
+]
