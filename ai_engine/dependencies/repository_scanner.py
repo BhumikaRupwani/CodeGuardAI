@@ -133,7 +133,8 @@ def scan_repository_dependencies(
             "severity_counts": dict(severity_counts),
             "coverage_percent": coverage,
             "partial_scan": (
-                len(reports) < len(discovered)
+                len(supported) > max_manifests
+                or len(reports) < min(len(supported), max_manifests)
                 or bool(tree.get("truncated"))
                 or bool(errors)
                 or any(
