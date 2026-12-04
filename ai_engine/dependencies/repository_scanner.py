@@ -18,6 +18,7 @@ SUPPORTED_FILES = {
     "requirements.txt",
     "requirements-dev.txt",
     "requirements-ai.txt",
+    "pyproject.toml",
     "poetry.lock",
     "Pipfile.lock",
     "package.json",

@@ -1,6 +1,9 @@
 from collections import Counter
 
-from ai_engine.dependencies.python_parser import parse_requirements
+from ai_engine.dependencies.python_parser import (
+    parse_requirements,
+    parse_pyproject
+)
 from ai_engine.dependencies.javascript_parser import parse_package_json
 from ai_engine.dependencies.lockfile_parser import (
     parse_package_lock,
@@ -28,6 +31,9 @@ def parse_manifest(content, filename):
 
     if filename.startswith("requirements") and filename.endswith(".txt"):
         return parse_requirements(content)
+
+    if filename == "pyproject.toml":
+        return parse_pyproject(content)
 
     if filename == "package.json":
         return parse_package_json(content)

@@ -390,3 +390,79 @@ def test_pipfile_lock_scanner_integration(monkeypatch):
 
 def test_pipfile_lock_repository_discovery():
     assert detect_dependency_file("Pipfile.lock") == "PyPI"
+
+
+def test_pyproject_exact_and_optional_dependencies():
+    from ai_engine.dependencies.python_parser import parse_pyproject
+
+    content = '''
+[project]
+name = "example"
+dependencies = [
+    "requests==2.31.0",
+    "numpy>=1.24"
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.0.0"
+]
+'''
+
+    result = parse_pyproject(content)
+
+    assert result["project"] == "example"
+    assert result["total_dependencies"] == 3
+    assert result["exact_versions"] == 2
+
+    assert result["dependencies"][0]["version"] == "2.31.0"
+    assert result["dependencies"][1]["version"] is None
+    assert result["dependencies"][2]["group"] == "dev"
+
+
+def test_pyproject_environment_markers():
+    from ai_engine.dependencies.python_parser import parse_pyproject
+
+    content = '''
+[project]
+dependencies = [
+    "requests==2.31.0; python_version >= '3.10'"
+]
+'''
+
+    result = parse_pyproject(content)
+
+    assert result["dependencies"][0]["marker"] is not None
+    assert result["exact_versions"] == 1
+
+
+def test_pyproject_invalid_file():
+    from ai_engine.dependencies.python_parser import parse_pyproject
+
+    with pytest.raises(ValueError):
+        parse_pyproject("invalid = [")
+
+
+def test_pyproject_scanner_integration(monkeypatch):
+    monkeypatch.setattr(
+        scanner,
+        "query_vulnerabilities",
+        lambda *args: []
+    )
+
+    content = '''
+[project]
+dependencies = ["requests==2.31.0"]
+'''
+
+    result = scanner.scan_dependencies(
+        content,
+        "pyproject.toml"
+    )
+
+    assert result["summary"]["scanned_packages"] == 1
+    assert result["summary"]["coverage_percent"] == 100
+
+
+def test_pyproject_discovery():
+    assert detect_dependency_file("pyproject.toml") == "PyPI"
