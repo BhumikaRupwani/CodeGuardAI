@@ -265,3 +265,60 @@ def test_invalid_repository_url():
     )
 
     assert response.status_code == 400
+
+
+def test_poetry_lock_exact_versions():
+    from ai_engine.dependencies.lockfile_parser import parse_poetry_lock
+
+    content = '''
+[[package]]
+name = "Django"
+version = "4.2.0"
+category = "main"
+
+[[package]]
+name = "requests"
+version = "2.31.0"
+category = "main"
+'''
+
+    result = parse_poetry_lock(content)
+
+    assert result["total_dependencies"] == 2
+    assert result["exact_versions"] == 2
+    assert result["dependencies"][0]["name"] == "django"
+    assert result["dependencies"][0]["version"] == "4.2.0"
+
+
+def test_invalid_poetry_lock():
+    from ai_engine.dependencies.lockfile_parser import parse_poetry_lock
+
+    with pytest.raises(ValueError):
+        parse_poetry_lock("invalid = [")
+
+
+def test_poetry_lock_scanner_integration(monkeypatch):
+    monkeypatch.setattr(
+        scanner,
+        "query_vulnerabilities",
+        lambda *args: []
+    )
+
+    content = '''
+[[package]]
+name = "requests"
+version = "2.31.0"
+'''
+
+    result = scanner.scan_dependencies(
+        content,
+        "poetry.lock"
+    )
+
+    assert result["summary"]["total_dependencies"] == 1
+    assert result["summary"]["scanned_packages"] == 1
+    assert result["summary"]["coverage_percent"] == 100
+
+
+def test_poetry_lock_discovery():
+    assert detect_dependency_file("poetry.lock") == "PyPI"

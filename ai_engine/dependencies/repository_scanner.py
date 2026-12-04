@@ -18,6 +18,7 @@ SUPPORTED_FILES = {
     "requirements.txt",
     "requirements-dev.txt",
     "requirements-ai.txt",
+    "poetry.lock",
     "package.json",
     "package-lock.json"
 }

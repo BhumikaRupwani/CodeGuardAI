@@ -122,3 +122,84 @@ def parse_package_lock(content):
             item["direct"] is None for item in dependencies
         )
     }
+
+
+def parse_poetry_lock(content):
+    import tomllib
+
+    from packaging.utils import canonicalize_name
+    from packaging.version import InvalidVersion, Version
+
+    try:
+        manifest = tomllib.loads(content)
+    except tomllib.TOMLDecodeError as exc:
+        raise ValueError("Invalid poetry.lock") from exc
+
+    packages = manifest.get("package", [])
+
+    if not isinstance(packages, list):
+        raise ValueError("Invalid Poetry lockfile structure")
+
+    dependencies = []
+    skipped = []
+    seen = set()
+
+    for index, package in enumerate(packages):
+        if not isinstance(package, dict):
+            skipped.append({
+                "index": index,
+                "reason": "Invalid package entry"
+            })
+            continue
+
+        name = package.get("name")
+        version = package.get("version")
+
+        if not isinstance(name, str) or not name.strip():
+            skipped.append({
+                "index": index,
+                "reason": "Missing package name"
+            })
+            continue
+
+        if not isinstance(version, str):
+            skipped.append({
+                "name": name,
+                "reason": "Missing exact package version"
+            })
+            continue
+
+        try:
+            Version(version)
+        except InvalidVersion:
+            skipped.append({
+                "name": name,
+                "reason": "Invalid package version"
+            })
+            continue
+
+        normalized_name = canonicalize_name(name)
+        key = (normalized_name, version)
+
+        if key in seen:
+            continue
+
+        seen.add(key)
+
+        dependencies.append({
+            "name": normalized_name,
+            "ecosystem": "PyPI",
+            "version": version,
+            "exact_version": True,
+            "category": package.get("category"),
+            "groups": package.get("groups", []),
+            "optional": bool(package.get("optional", False))
+        })
+
+    return {
+        "project": None,
+        "dependencies": dependencies,
+        "skipped": skipped,
+        "total_dependencies": len(dependencies),
+        "exact_versions": len(dependencies)
+    }
