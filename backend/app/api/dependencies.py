@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from ai_engine.dependencies.scanner import scan_dependencies
+from ai_engine.dependencies.license_scanner import scan_dependency_licenses
 
 router = APIRouter(
     prefix="/dependencies",
@@ -44,6 +45,29 @@ def dependency_scan(request: DependencyScanRequest):
             status_code=400,
             detail=str(exc)
         ) from exc
+
+
+class LicenseScanRequest(BaseModel):
+    filename: str = Field(min_length=1, max_length=255)
+    content: str = Field(min_length=1, max_length=2000000)
+    max_packages: int = Field(default=50, ge=1, le=100)
+
+
+@router.post("/license-scan")
+def dependency_license_scan(request: LicenseScanRequest):
+    try:
+        return scan_dependency_licenses(
+            content=request.content,
+            filename=request.filename,
+            max_packages=request.max_packages
+        )
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc)
+        ) from exc
+
 
 
 from ai_engine.dependencies.repository_scanner import (

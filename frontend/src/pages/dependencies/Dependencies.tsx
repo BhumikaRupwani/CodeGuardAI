@@ -8,18 +8,21 @@ import { ShieldCheck, ScanLine, Upload } from 'lucide-react'
 
 import {
   scanDependencies,
-  scanRepositoryDependencies
+  scanRepositoryDependencies,
+  scanDependencyLicenses
 } from '../../services/dependencies'
-
 import type {
   DependencyReport,
-  RepositoryDependencyReport
+  RepositoryDependencyReport,
+  LicenseReport
 } from '../../services/dependencies'
 
 import DependencySecurityReport from './DependencySecurityReport'
 
 export default function Dependencies() {
-  const [mode, setMode] = useState<'manifest' | 'repository'>('manifest')
+  const [mode, setMode] = useState<
+  'manifest' | 'repository' | 'license'
+>('manifest')
   const [filename, setFilename] = useState('requirements.txt')
   const [content, setContent] = useState('')
   const [url, setUrl] = useState('')
@@ -29,7 +32,8 @@ export default function Dependencies() {
   const [report, setReport] = useState<DependencyReport | null>(null)
   const [repositoryReport, setRepositoryReport] =
     useState<RepositoryDependencyReport | null>(null)
-
+const [licenseReport, setLicenseReport] =
+  useState<LicenseReport | null>(null)
   async function uploadFile(file?: File) {
     if (!file) return
 
@@ -57,18 +61,10 @@ export default function Dependencies() {
     setError('')
     setReport(null)
     setRepositoryReport(null)
+    setLicenseReport(null)
 
     try {
-      if (mode === 'manifest') {
-        const result = await scanDependencies(
-          filename,
-          content,
-          maxPackages
-        )
-
-        setReport(result)
-        recordDependencyScan(result)
-      } else {
+      if (mode === 'repository') {
         const result = await scanRepositoryDependencies(
           url.trim(),
           2,
@@ -77,6 +73,25 @@ export default function Dependencies() {
 
         setRepositoryReport(result)
         recordRepositoryDependencyScan(result)
+
+      } else if (mode === 'manifest') {
+        const result = await scanDependencies(
+          filename,
+          content,
+          maxPackages
+        )
+
+        setReport(result)
+        recordDependencyScan(result)
+
+      } else {
+        const result = await scanDependencyLicenses(
+          filename,
+          content,
+          maxPackages
+        )
+
+        setLicenseReport(result)
       }
     } catch (err) {
       setError(
@@ -109,7 +124,7 @@ export default function Dependencies() {
       <section className="rounded-xl border border-slate-800 bg-[#0d1320] p-6">
 
         <div className="mb-6 flex flex-wrap gap-3">
-          {(['manifest', 'repository'] as const).map(item => (
+          {(['manifest', 'repository', 'license'] as const).map(item => (
             <button
               key={item}
               disabled={loading}
@@ -127,14 +142,16 @@ export default function Dependencies() {
             >
               {item === 'manifest'
                 ? 'Manifest Scanner'
-                : 'GitHub Repository Scanner'}
+                : item === 'repository'
+                  ? 'GitHub Repository Scanner'
+                  : 'License Compliance Scanner'}
             </button>
           ))}
         </div>
 
         <form onSubmit={handleScan} className="space-y-5">
 
-          {mode === 'manifest' ? (
+          {mode !== 'repository' ? (
             <>
               <div>
                 <label className="mb-2 block text-sm text-slate-300">
@@ -206,9 +223,9 @@ export default function Dependencies() {
               onChange={event => setMaxPackages(Number(event.target.value))}
               className="rounded-lg border border-slate-700 bg-slate-950 p-3 text-white"
             >
-              {(mode === 'manifest'
-                ? [5, 10, 20, 50, 100]
-                : [5, 10, 20]
+              {(mode === 'repository'
+                ? [5, 10, 20]
+                : [5, 10, 20, 50, 100]
               ).map(value => (
                 <option key={value} value={value}>
                   {value} packages
@@ -298,6 +315,68 @@ export default function Dependencies() {
           ))}
         </section>
       )}
+
+      {licenseReport && (
+        <section className="space-y-6 rounded-xl border border-slate-800 bg-[#0d1320] p-6">
+          <h2 className="text-2xl font-bold text-white">
+            License Compliance Report
+          </h2>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {[
+              ['Total Packages', licenseReport.summary.total_packages],
+              ['Identified', licenseReport.summary.identified_licenses],
+              ['Unknown', licenseReport.summary.unknown_licenses],
+              ['Requires Review', licenseReport.summary.packages_requiring_review],
+              ['Coverage', `${licenseReport.summary.coverage_percent}%`]
+            ].map(([label, value]) => (
+              <div key={String(label)} className="rounded-lg border border-slate-700 p-4">
+                <p className="text-sm text-slate-400">{label}</p>
+                <p className="mt-2 text-2xl font-bold text-white">{value}</p>
+              </div>
+            ))}
+          </div>
+
+          <h3 className="text-lg font-semibold text-white">Package Licenses</h3>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="text-slate-400">
+                <tr>
+                  <th className="p-3">Package</th>
+                  <th className="p-3">Version</th>
+                  <th className="p-3">License</th>
+                  <th className="p-3">Category</th>
+                  <th className="p-3">Risk</th>
+                </tr>
+              </thead>
+              <tbody>
+                {licenseReport.packages.map((item, index) => (
+                  <tr key={`${item.package}-${index}`} className="border-t border-slate-800">
+                    <td className="p-3 text-white">{item.package}</td>
+                    <td className="p-3 text-slate-400">{item.version ?? 'Unknown'}</td>
+                    <td className="p-3 text-slate-300">{item.spdx_id ?? item.license ?? 'Unknown'}</td>
+                    <td className="p-3 text-slate-300">{item.category}</td>
+                    <td className="p-3 text-amber-400">{item.risk}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 className="text-lg font-semibold text-white">
+            Compliance Findings ({licenseReport.findings.length})
+          </h3>
+
+          {licenseReport.findings.map((item, index) => (
+            <div key={`${item.package}-${index}`} className="rounded-lg border border-amber-900 p-4">
+              <p className="font-semibold text-white">{item.package}</p>
+              <p className="mt-1 text-sm text-slate-300">{item.finding}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
     </div>
   )
 }

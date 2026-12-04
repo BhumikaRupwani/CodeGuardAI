@@ -134,3 +134,59 @@ export function scanRepositoryDependencies(
     max_packages: maxPackages
   })
 }
+export interface LicensePackage {
+  package: string
+  version: string | null
+  license: string | null
+  spdx_id: string | null
+  category: string
+  risk: string
+  status: string
+  metadata_status?: string
+}
+
+export interface LicenseSummary {
+  total_packages: number
+  identified_licenses: number
+  unknown_licenses: number
+  packages_requiring_review: number
+  license_distribution: Record<string, number>
+  coverage_percent: number
+  scanned_packages: number
+  failed_metadata_requests: number
+  skipped_by_limit: number
+  partial_scan: boolean
+}
+
+export interface LicenseReport {
+  filename: string
+  source: string
+  summary: LicenseSummary
+  packages: LicensePackage[]
+  findings: {
+    package: string
+    version: string | null
+    license: string | null
+    category: string
+    finding: string
+    status: string
+  }[]
+  metadata_errors: {
+    package: string
+    version: string
+    error: string
+  }[]
+  parser_warnings: Record<string, unknown>[]
+}
+
+export function scanDependencyLicenses(
+  filename: string,
+  content: string,
+  maxPackages = 20
+): Promise<LicenseReport> {
+  return request<LicenseReport>('license-scan', {
+    filename,
+    content,
+    max_packages: maxPackages
+  })
+}
