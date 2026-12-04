@@ -203,3 +203,92 @@ def parse_poetry_lock(content):
         "total_dependencies": len(dependencies),
         "exact_versions": len(dependencies)
     }
+
+
+def parse_pipfile_lock(content):
+    import json
+    import re
+
+    from packaging.utils import canonicalize_name
+    from packaging.version import InvalidVersion, Version
+
+    try:
+        manifest = json.loads(content)
+    except json.JSONDecodeError as exc:
+        raise ValueError("Invalid Pipfile.lock") from exc
+
+    if not isinstance(manifest, dict):
+        raise ValueError("Invalid Pipfile.lock structure")
+
+    dependencies = []
+    skipped = []
+    seen = set()
+
+    for group in ("default", "develop"):
+        packages = manifest.get(group, {})
+
+        if not isinstance(packages, dict):
+            raise ValueError("Invalid Pipfile.lock dependency group")
+
+        for name, details in packages.items():
+            if not isinstance(details, dict):
+                skipped.append({
+                    "name": name,
+                    "reason": "Invalid package entry"
+                })
+                continue
+
+            version_spec = details.get("version")
+
+            if not isinstance(version_spec, str):
+                skipped.append({
+                    "name": name,
+                    "reason": "Missing exact package version"
+                })
+                continue
+
+            match = re.fullmatch(r"==\s*(.+)", version_spec)
+
+            if not match:
+                skipped.append({
+                    "name": name,
+                    "reason": "Package version is not exact"
+                })
+                continue
+
+            version = match.group(1).strip()
+
+            try:
+                Version(version)
+            except InvalidVersion:
+                skipped.append({
+                    "name": name,
+                    "reason": "Invalid package version"
+                })
+                continue
+
+            normalized_name = canonicalize_name(name)
+            key = (normalized_name, version)
+
+            if key in seen:
+                continue
+
+            seen.add(key)
+
+            dependencies.append({
+                "name": normalized_name,
+                "ecosystem": "PyPI",
+                "version": version,
+                "exact_version": True,
+                "group": group,
+                "markers": details.get("markers"),
+                "extras": details.get("extras", [])
+            })
+
+    return {
+        "project": None,
+        "dependencies": dependencies,
+        "skipped": skipped,
+        "total_dependencies": len(dependencies),
+        "exact_versions": len(dependencies)
+    }

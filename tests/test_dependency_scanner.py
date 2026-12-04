@@ -322,3 +322,71 @@ version = "2.31.0"
 
 def test_poetry_lock_discovery():
     assert detect_dependency_file("poetry.lock") == "PyPI"
+
+
+def test_pipfile_lock_exact_versions():
+    from ai_engine.dependencies.lockfile_parser import parse_pipfile_lock
+
+    content = json.dumps({
+        "default": {
+            "Django": {"version": "==4.2.0"},
+            "requests": {"version": "==2.31.0"}
+        },
+        "develop": {
+            "pytest": {"version": "==8.0.0"}
+        }
+    })
+
+    result = parse_pipfile_lock(content)
+
+    assert result["total_dependencies"] == 3
+    assert result["exact_versions"] == 3
+    assert result["dependencies"][0]["name"] == "django"
+
+
+def test_pipfile_lock_unresolved_version():
+    from ai_engine.dependencies.lockfile_parser import parse_pipfile_lock
+
+    content = json.dumps({
+        "default": {
+            "requests": {"version": "*"}
+        }
+    })
+
+    result = parse_pipfile_lock(content)
+
+    assert result["total_dependencies"] == 0
+    assert len(result["skipped"]) == 1
+
+
+def test_invalid_pipfile_lock():
+    from ai_engine.dependencies.lockfile_parser import parse_pipfile_lock
+
+    with pytest.raises(ValueError):
+        parse_pipfile_lock("invalid json")
+
+
+def test_pipfile_lock_scanner_integration(monkeypatch):
+    monkeypatch.setattr(
+        scanner,
+        "query_vulnerabilities",
+        lambda *args: []
+    )
+
+    content = json.dumps({
+        "default": {
+            "requests": {"version": "==2.31.0"}
+        }
+    })
+
+    result = scanner.scan_dependencies(
+        content,
+        "Pipfile.lock"
+    )
+
+    assert result["summary"]["scanned_packages"] == 1
+    assert result["summary"]["coverage_percent"] == 100
+
+
+def test_pipfile_lock_repository_discovery():
+    assert detect_dependency_file("Pipfile.lock") == "PyPI"

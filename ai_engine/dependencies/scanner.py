@@ -4,7 +4,8 @@ from ai_engine.dependencies.python_parser import parse_requirements
 from ai_engine.dependencies.javascript_parser import parse_package_json
 from ai_engine.dependencies.lockfile_parser import (
     parse_package_lock,
-    parse_poetry_lock
+    parse_poetry_lock,
+    parse_pipfile_lock
 )
 from ai_engine.dependencies.osv_client import query_vulnerabilities
 from ai_engine.dependencies.vulnerability import normalize_vulnerability
@@ -36,6 +37,9 @@ def parse_manifest(content, filename):
 
     if filename == "poetry.lock":
         return parse_poetry_lock(content)
+
+    if filename == "Pipfile.lock":
+        return parse_pipfile_lock(content)
 
     raise ValueError("Unsupported dependency manifest")
 
