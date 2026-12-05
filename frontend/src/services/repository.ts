@@ -1,3 +1,4 @@
+import api from "./api";
 export interface RepositoryIssue {
   line?: number;
   type: string;
@@ -54,51 +55,27 @@ export interface RepositoryReport {
   }[];
 }
 
+
 export async function analyzeRepository(
   url: string,
   maxFiles = 10
 ): Promise<RepositoryReport> {
-  const response = await fetch(
-    "/api/v1/repository/analyze",
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        url,
-        max_files: maxFiles
-      })
-    }
-  );
-
- 
-const responseText = await response.text();
-
-let data: any = {};
-
-if (responseText.trim()) {
   try {
-    data = JSON.parse(responseText);
-  } catch {
-    throw new Error(
-      `Repository analysis returned an invalid response (HTTP ${response.status}).`
+    const response = await api.post<RepositoryReport>(
+      "/repository/analyze",
+      {
+        url,
+        max_files: maxFiles,
+      }
     );
+
+    return response.data;
+  } catch (error: any) {
+    const message =
+      error.response?.data?.detail ||
+      error.message ||
+      "Repository analysis failed.";
+
+    throw new Error(message);
   }
-}
-
-if (!response.ok) {
-  throw new Error(
-    typeof data.detail === "string"
-      ? data.detail
-      : "Repository analysis failed."
-  );
-}
-
-if (!responseText.trim()) {
-  throw new Error("Backend returned an empty response.");
-}
-
-
-  return data;
 }
