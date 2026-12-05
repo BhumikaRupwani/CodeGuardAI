@@ -1,4 +1,6 @@
+
 import json
+import os
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
@@ -8,29 +10,39 @@ API_BASE = "https://api.github.com"
 
 
 def github_request(endpoint):
-    request = Request(
-        API_BASE + endpoint,
-        headers={
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "CodeGuardAI",
-            "X-GitHub-Api-Version": "2022-11-28"
-        }
-    )
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "CodeGuardAI",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+
+    github_token = os.getenv("GITHUB_TOKEN", "").strip()
+
+    if github_token:
+        headers["Authorization"] = f"Bearer {github_token}"
+
+    request = Request(API_BASE + endpoint, headers=headers)
 
     try:
         with urlopen(request, timeout=20) as response:
             return json.loads(response.read(10_000_000))
 
     except HTTPError as error:
+        if error.code == 401:
+            raise RuntimeError(
+                "GitHub rejected GITHUB_TOKEN. Check token validity and expiry."
+            )
+
         if error.code == 404:
             raise RuntimeError("Repository not found or private.")
 
         if error.code in (403, 429):
-            raise RuntimeError("GitHub API access or rate limit exceeded.")
+            raise RuntimeError(
+                "GitHub API rate limit or access restriction. "
+                "Check GITHUB_TOKEN and try again after the limit resets."
+            )
 
-        raise RuntimeError(
-            f"GitHub API error: {error.code}"
-        )
+        raise RuntimeError(f"GitHub API error: {error.code}")
 
     except URLError:
         raise RuntimeError("Unable to connect to GitHub.")
