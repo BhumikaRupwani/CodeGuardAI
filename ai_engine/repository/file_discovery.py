@@ -36,36 +36,61 @@ def detect_language(path):
 
 
 
+
 def file_priority(item):
     path = item["path"].lower()
     parts = path.split("/")
     filename = parts[-1]
+    stem = filename.rsplit(".", 1)[0]
 
     priority = 100
 
-    if any(part in {
+    # Prioritize core application directories
+    core_directories = {
         "src", "app", "backend", "server",
-        "api", "core", "lib"
-    } for part in parts[:-1]):
-        priority -= 40
+        "api", "core", "lib", "services",
+        "routes", "controllers", "middleware"
+    }
 
-    if any(keyword in filename for keyword in (
+    if any(part in core_directories for part in parts[:-1]):
+        priority -= 35
+
+    # Prioritize security-sensitive files
+    security_keywords = {
         "auth", "security", "login", "password",
         "database", "config", "session",
-        "middleware", "permission", "token"
-    )):
-        priority -= 30
+        "middleware", "permission", "token",
+        "credential", "secret", "oauth",
+        "jwt", "crypto", "access", "user"
+    }
 
-    if any(part in {
+    if any(keyword in stem for keyword in security_keywords):
+        priority -= 40
+
+    # Prioritize application entry points
+    important_files = {
+        "main", "app", "index", "server",
+        "routes", "router", "settings",
+        "config", "database", "models"
+    }
+
+    if stem in important_files:
+        priority -= 20
+
+    # Deprioritize test and documentation files
+    low_priority_directories = {
         "tests", "test", "docs", "examples",
         "demo", "samples", "benchmarks"
-    } for part in parts[:-1]):
-        priority += 80
+    }
 
-    if filename.startswith("test_"):
-        priority += 50
+    if any(part in low_priority_directories for part in parts[:-1]):
+        priority += 100
+
+    if filename.startswith("test_") or filename.endswith("_test.py"):
+        priority += 60
 
     return priority, path
+
 
 
 def discover_repository_files(url):
