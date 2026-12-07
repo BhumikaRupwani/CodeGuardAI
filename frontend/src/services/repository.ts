@@ -62,12 +62,15 @@ export async function analyzeRepository(
 ): Promise<RepositoryReport> {
   try {
     const response = await api.post<RepositoryReport>(
-      "/repository/analyze",
-      {
-        url,
-        max_files: maxFiles,
-      }
-    );
+  "/repository/analyze",
+  {
+    url,
+    max_files: maxFiles,
+  },
+  {
+    timeout: 120000,
+  }
+);
 
     return response.data;
   } catch (error: any) {
