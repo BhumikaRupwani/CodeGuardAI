@@ -32,6 +32,23 @@ def analyze_javascript_code(code: str) -> dict:
 
         (r"\bdebugger\s*;", "Code Quality",
          "Remove debugger statements.", "medium"),
+                 (r"\.outerHTML\s*=(?!=)", "Security",
+         "Potential cross-site scripting risk.", "high"),
+
+        (r"\.insertAdjacentHTML\s*\(", "Security",
+         "Potential cross-site scripting through HTML insertion.", "high"),
+
+        (r"\bchild_process\.(?:exec|execSync)\s*\(", "Security",
+         "Potential command injection risk.", "high"),
+
+        (r"\bcrypto\.createHash\s*\(\s*['\"](?:md5|sha1)['\"]",
+         "Security", "Weak cryptographic hash algorithm.", "medium"),
+
+        (r"\brejectUnauthorized\s*:\s*false\b", "Security",
+         "TLS certificate verification disabled.", "high"),
+
+        (r"\bdocument\.writeln\s*\(", "Security",
+         "Potential cross-site scripting risk.", "high"),
     ]
 
     for line_number, line in enumerate(code.splitlines(), 1):

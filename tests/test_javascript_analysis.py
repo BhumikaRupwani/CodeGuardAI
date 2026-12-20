@@ -41,3 +41,18 @@ def test_clean_javascript():
 
 def test_unknown_fix():
     assert get_javascript_fix("Unknown issue") is None
+
+@pytest.mark.parametrize("code, expected", [
+    ('element.outerHTML = input;', "cross-site"),
+    ('element.insertAdjacentHTML("beforeend", input);', "cross-site"),
+    ('child_process.exec(command);', "command injection"),
+    ('crypto.createHash("md5");', "weak cryptographic"),
+    ('const options = {rejectUnauthorized: false};', "tls"),
+    ('document.writeln(input);', "cross-site"),
+])
+def test_extended_javascript_security(code, expected):
+    result = analyze_javascript_code(code)
+    assert any(
+        expected in issue["message"].lower()
+        for issue in result["issues"]
+    )
