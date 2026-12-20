@@ -1,39 +1,33 @@
-# CodeGuard AI
+# CodeGuardAI
 
-## Intelligent Code Review and Software Quality Platform
+AI-powered code security, software quality and developer intelligence platform.
 
-CodeGuard AI is a developer intelligence platform designed
-to improve software quality, automate code reviews and
-identify potential security vulnerabilities.
+[Live Application](https://codeguard-ai-frontend-zdnt.onrender.com)
 
-## Current Status
+## Overview
 
-Phase 1 - Full-Stack Platform Foundation
+CodeGuardAI helps developers identify potential security
+vulnerabilities, improve code quality, analyze GitHub
+repositories and assess dependency security through a
+unified developer dashboard.
 
-## Implemented Features
+## Key Features
 
-- Responsive React and TypeScript interface
-- FastAPI backend
-- Versioned REST API
-- Live backend health monitoring
-- Interactive API documentation
-- Automated backend testing
-- Static code quality checks
-- Environment-based configuration
-
-## Planned Features
-
-- GitHub repository integration
-- AI-powered code review
-- Automated bug detection
-- Security vulnerability scanning
-- Dependency analysis
-- Intelligent code recommendations
-- Repository-based AI assistant
-- Automated unit test generation
+- Professional developer dashboard
+- Python and JavaScript static code analysis
+- Security vulnerability detection
+- GitHub repository scanning
+- Security scoring and severity classification
+- Dependency vulnerability scanning using OSV
+- Dependency upgrade recommendations
+- AI coding assistant
+- Retrieval-augmented generation (RAG)
+- Semantic search using sentence transformers
+- Optional generative AI code review
 - Software quality analytics
-- Pull request integration
-- CI/CD automation
+- Security reports and PDF export
+- Repository scan history
+- REST API with interactive documentation
 
 ## Technology Stack
 
@@ -41,45 +35,106 @@ Phase 1 - Full-Stack Platform Foundation
 |---|---|
 | Frontend | React, TypeScript, Vite |
 | Styling | Tailwind CSS |
-| Backend | Python 3.12, FastAPI |
+| Backend | Python, FastAPI |
+| AI and NLP | Sentence Transformers, RAG |
+| Semantic Model | all-MiniLM-L6-v2 |
+| Repository Integration | GitHub API |
+| Dependency Intelligence | OSV API |
+| Code Analysis | Python AST, JavaScript pattern analysis |
 | API Client | Axios |
 | Testing | Pytest |
-| Code Quality | Ruff |
-| Version Control | Git and GitHub |
+| Version Control | Git, GitHub |
+| Deployment | Render |
 
-## Architecture
+## System Architecture
 
-React Frontend -> REST API -> FastAPI Backend
+    React + TypeScript Frontend
+                |
+             REST API
+                |
+          FastAPI Backend
+                |
+        Developer Intelligence Engine
+          |       |        |
+       Security   AI    Dependencies
+       Analysis   RAG   Intelligence
+          |       |        |
+       Python   Semantic   OSV API
+       JavaScript Search   GitHub API
+
+## Security Detection
+
+### Python
+
+- Potential SQL injection
+- Command injection
+- Hardcoded credentials
+- Unsafe deserialization
+- Weak cryptographic algorithms
+- Insecure TLS configurations
+- Unsafe temporary file creation
+- Import alias resolution
+
+### JavaScript
+
+- Cross-site scripting patterns
+- Unsafe dynamic code execution
+- Potential command injection
+- Hardcoded credentials
+- Weak cryptographic algorithms
+- Insecure TLS configurations
+- Code quality issues
 
 ## API Endpoints
 
-| Endpoint | Purpose |
-|---|---|
-| GET / | Application information |
-| GET /api/v1/health | System health |
-| GET /docs | Interactive API documentation |
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/v1/health | System health |
+| POST | /api/v1/analyze | Code analysis |
+| POST | /api/v1/repository/analyze | Repository analysis |
+| POST | /api/v1/assistant/chat | AI coding assistant |
+| POST | /api/v1/dependencies/scan | Dependency scanning |
+| POST | /api/v1/dependencies/repository | Repository dependency scanning |
+| GET | /docs | Interactive API documentation |
 
-## Development Roadmap
+## Testing
 
-- [x] Phase 1: Platform Foundation
-- [ ] Phase 2: Professional Dashboard
-- [ ] Phase 3: Backend and Database
-- [ ] Phase 4: GitHub Integration
-- [ ] Phase 5: Static Code Analysis
-- [ ] Phase 6: Security Analysis
-- [ ] Phase 7: AI Model Integration
-- [ ] Phase 8: Intelligent Code Review
-- [ ] Phase 9: Repository AI Assistant
-- [ ] Phase 10: Automated Test Generation
-- [ ] Phase 11: Analytics and Reporting
-- [ ] Phase 12: CI/CD Integration
-- [ ] Phase 13: Testing and Optimization
-- [ ] Phase 14: Deployment
+The project includes 221 passing automated tests covering
+code analysis, security detection, repository scanning,
+dependency intelligence, AI retrieval and API functionality.
+
+Run the test suite:
+
+    python -m pytest -q
+
+## Deployment
+
+The frontend and backend are hosted on Render.
+
+Live application:
+https://codeguard-ai-frontend-zdnt.onrender.com
+
+## Current Limitations
+
+- Static analysis uses heuristic detection rules.
+- Repository scanning is subject to file and API limits.
+- Security findings require developer review.
+- External generative AI requires provider configuration.
+- Security scores are indicative, not security certifications.
+
+## Future Enhancements
+
+- Advanced data-flow analysis
+- Expanded programming language support
+- Pull request automation
+- Automated test generation
+- Advanced repository-wide security analysis
+
+## Project Status
+
+Functional portfolio release with automated testing
+and cloud deployment.
 
 ## License
 
 See the LICENSE file for details.
-
-## Project Status
-
-Under active development.
