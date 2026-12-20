@@ -78,7 +78,7 @@ export default function Sidebar({
           <div className="h-2 w-2 shrink-0 rounded-full bg-cyan-400" />
           {!collapsed && (
             <span className="text-xs text-slate-400">
-              Development Workspace
+              Developer Workspace
             </span>
           )}
         </div>

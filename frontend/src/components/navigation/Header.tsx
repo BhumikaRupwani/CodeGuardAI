@@ -23,7 +23,7 @@ export default function Header() {
       <div className="flex items-center gap-4">
         <div className="hidden items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-xs text-cyan-400 sm:flex">
           <ShieldCheck size={16} />
-          Development
+          Portfolio Release
         </div>
 
         <div className="rounded-full bg-slate-800 p-2 text-slate-300">

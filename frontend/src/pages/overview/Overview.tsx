@@ -1,3 +1,6 @@
+import { getScanHistory } from '../../services/scanHistory'
+import { getRepositories } from '../../services/repositories'
+import { getAnalyticsHistory } from '../../services/analyticsHistory'
 import {
   GitBranch,
   ShieldAlert,
@@ -29,9 +32,9 @@ const actions = [
     icon: ScanLine,
   },
   {
-    title: 'Explore Security',
-    description: 'Inspect security risks',
-    path: '/security',
+    title: 'Dependency Security',
+    description: 'Inspect package vulnerabilities',
+    path: '/dependencies',
     icon: ShieldAlert,
   },
   {
@@ -46,6 +49,20 @@ export default function Overview() {
   const { health, loading, latency } = useSystemHealth()
 
   const connected = health?.status === 'healthy'
+  const scans = getScanHistory()
+  const repositories = getRepositories()
+  const history = getAnalyticsHistory()
+  const latest = scans[0]?.report
+  const findings = latest?.files.reduce(
+    (total, file) => total + file.issues.filter(
+      issue => issue.type === 'Security'
+    ).length, 0
+  )
+  const bugs = latest?.files.reduce(
+    (total, file) => total + file.issues.filter(
+      issue => issue.type === 'Bug'
+    ).length, 0
+  )
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-7">
@@ -78,32 +95,32 @@ export default function Overview() {
 
         <StatCard
           title="Repositories"
-          value="—"
-          description="Repository integration pending"
+          value={String(repositories.length)}
+          description="Saved GitHub repositories"
           icon={GitBranch}
           color="text-cyan-400"
         />
 
         <StatCard
           title="Security Findings"
-          value="—"
-          description="No security scans performed"
+          value={findings === undefined ? "—" : String(findings)}
+          description="Latest repository scan"
           icon={ShieldAlert}
           color="text-red-400"
         />
 
         <StatCard
           title="Detected Bugs"
-          value="—"
-          description="No code analysis performed"
+          value={bugs === undefined ? "—" : String(bugs)}
+          description="Latest repository scan"
           icon={Bug}
           color="text-amber-400"
         />
 
         <StatCard
-          title="Code Quality Score"
-          value="—"
-          description="Awaiting repository analysis"
+          title="Security Score"
+          value={latest?.security.score == null ? "—" : `${latest.security.score}/100`}
+          description="Latest scan · analyzed files only"
           icon={Activity}
           color="text-green-400"
         />
@@ -168,24 +185,14 @@ export default function Overview() {
               </span>
             </div>
 
-            <div className="flex justify-between text-sm">
-              <span className="text-slate-400">
-                AI Engine
-              </span>
-
-              <span className="text-amber-400">
-                Pending
-              </span>
-            </div>
+            
 
             <div className="flex justify-between text-sm">
               <span className="text-slate-400">
-                Database
+                Storage
               </span>
 
-              <span className="text-amber-400">
-                Pending
-              </span>
+              <span className="text-slate-300">Browser local</span>
             </div>
 
           </div>
@@ -243,11 +250,11 @@ export default function Overview() {
           <Code2 size={32} className="mx-auto mb-3 text-slate-500" />
 
           <p className="font-medium text-slate-300">
-            No repository activity yet
+            {history.length ? `${history.length} recorded scans and reviews` : "No repository activity yet"}
           </p>
 
           <p className="mt-2 text-sm text-slate-500">
-            Your repository scans and analysis activity will appear here.
+            View completed scans in Repositories and Analytics.
           </p>
         </div>
 
